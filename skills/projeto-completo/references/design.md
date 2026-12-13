@@ -52,3 +52,11 @@ errado.
 
 Identidade não justifica contraste baixo, foco invisível ou informação só por cor.
 WCAG 2.2 AA em todas as direções.
+
+## Limites do Figma no plano Starter
+
+- Até 3 páginas por arquivo: use "Directions", "Design system" e "Screens".
+- O MCP tem um limite de chamadas no Starter, e ele acaba no meio do trabalho. Gaste pouco:
+  monte cada tela inteira numa chamada só, faça poucas capturas e não use chamadas só de
+  leitura que dá para evitar. Antes de começar, avise o usuário do limite e registre os
+  tokens nos docs a cada etapa, para nada se perder se o limite chegar.
