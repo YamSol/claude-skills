@@ -53,7 +53,7 @@ usuário:
 | App em staging | `staging.<p>.myptr.cc` |
 | API (se houver backend) | `api.<p>.myptr.cc` e `api.staging.<p>.myptr.cc` |
 | Documentação | `docs.<p>.myptr.cc` |
-| Previews de PR | `<hash>.<projeto-pages>.pages.dev` (sem domínio próprio) |
+| Previews de PR | `pr-<n>-<p>-staging.<conta>.workers.dev` (sem domínio próprio) |
 
 Detalhes de DNS, certificados e hospedagem: [references/dominio-hospedagem.md](references/dominio-hospedagem.md).
 Leia antes de criar qualquer registro: subdomínio de dois níveis (`staging.<p>.myptr.cc`)
@@ -73,9 +73,10 @@ Confira e corrija o que faltar, pedindo ao usuário só o que é dele:
 2. Organização: a API não cria organizações. Peça ao usuário criar em
    `https://github.com/account/organizations/new` (plano Free) com o nome combinado, e
    espere a confirmação. Se ele preferir, use a conta pessoal como dono.
-3. Cloudflare: o usuário cria um API token (Zone.DNS Edit em `myptr.cc`, Account.Cloudflare
-   Pages Edit, Account.Workers Scripts Edit, e D1/R2/KV Edit se o backend usar) e o account
-   ID. Peça que ele exporte `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no terminal
+3. Cloudflare: o usuário cria um API token (zona `myptr.cc`: DNS Edit e Workers Routes
+   Edit; conta: Workers Scripts Edit, e Cloudflare Pages Edit ou D1/R2/KV Edit só se
+   forem usados) e informa o account ID. Confira as permissões com chamadas de leitura
+   à API antes de seguir. Peça que ele exporte `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no terminal
    e, mais tarde, grave como secrets da org. Nunca peça o token no chat.
 4. Ferramentas locais: `git`, `gh`, `node` (LTS); `wrangler` entra como devDependency do
    projeto, não global.
@@ -114,7 +115,7 @@ Em `docs/` (há modelos para arquitetura, ADR e plano; os outros seguem a mesma 
 
 Termine com o **Plano de execução** (`docs/plano-de-execucao.md`, modelo em
 `templates/docs/plano-de-execucao.md`): lista exata de repositórios, visibilidade,
-registros DNS, projetos Pages e Workers, secrets, custos (normalmente zero) e marcos.
+registros DNS, Workers (app e API), secrets, custos (normalmente zero) e marcos.
 Mostre o resumo ao usuário e peça **uma** aprovação. Sem ela, não passe para a fase 3.
 
 ### Fase 3. GitHub: organização, repositórios, kanban

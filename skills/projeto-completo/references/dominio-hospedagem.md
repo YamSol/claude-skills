@@ -1,14 +1,18 @@
 # Domínio e hospedagem
 
-Domínio do usuário: `myptr.cc`, zona no Cloudflare (mesma conta das Pages e Workers).
+Domínio do usuário: `myptr.cc`, zona no Cloudflare (mesma conta dos Workers).
 Cada projeto vive em `<p>.myptr.cc` e seus subdomínios.
 
 ## Qual hospedagem para cada coisa
 
 | Peça | Primeira opção | Quando trocar |
 |---|---|---|
-| Site/app estático (SPA, PWA) | **Cloudflare Pages**, dois projetos: `<p>` (produção) e `<p>-staging` | Nunca precisa de servidor? fica aqui |
-| Documentação | **GitHub Pages** do repositório `<org>/docs`, via Actions | Cloudflare Pages se precisar de previews por PR das docs |
+| Site/app estático (SPA, PWA) | **Cloudflare Workers com static assets** (sem script), dois Workers: `<p>` e `<p>-staging`, previews por PR com `wrangler preview` | Cloudflare Pages se o token tiver Pages e o usuário preferir |
+| Documentação | **GitHub Pages** do repositório `<org>/docs`, via Actions | Workers com assets se precisar de previews por PR ou de cabeçalhos próprios |
+
+Por que não GitHub Pages para o app: não permite cabeçalhos HTTP próprios (sem CSP, HSTS,
+`noindex` em staging), tem um site só por repositório (sem staging) e não tem previews.
+Para docs públicas e estáticas, essas limitações não pesam.
 | Backend/API | **Cloudflare Workers** com `wrangler` e `[env.staging]` | Só se a carga não couber em Workers (processos longos, binários nativos); então ADR e outra opção |
 | Banco relacional | **D1** (um por ambiente) | Postgres gerenciado (Supabase, Neon) se precisar de recursos que o D1 não tem |
 | Arquivos/blobs | **R2** (um bucket por ambiente) | |
@@ -51,7 +55,36 @@ Invoke-RestMethod "https://api.cloudflare.com/client/v4/zones/$zone/dns_records"
 
 Ponha `comment` com o slug do projeto em todo registro criado: facilita auditar e remover.
 
-## Cloudflare Pages (app estático)
+## Workers com static assets (app estático, padrão)
+
+Um Worker só de assets (sem `main`), configurado em `wrangler.jsonc`, com ambientes:
+
+```jsonc
+{
+  "name": "<p>",
+  "compatibility_date": "<data de hoje>",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [{ "pattern": "<p>.myptr.cc", "custom_domain": true }],
+  "env": {
+    "staging": {
+      "name": "<p>-staging",
+      "routes": [{ "pattern": "staging.<p>.myptr.cc", "custom_domain": true }]
+    }
+  }
+}
+```
+
+- Deploy: `npx wrangler deploy --env staging` (main) e `npx wrangler deploy` (release).
+- Preview por PR: `npx wrangler preview --env staging --name pr-<n> --json` (URL em
+  `.preview.urls[0]`); exige o subdomínio `workers.dev` da conta ativo.
+- `_headers` na pasta de assets define CSP, HSTS e `X-Robots-Tag: noindex` (staging:
+  gere o arquivo no build conforme o ambiente).
+- Custom domain cria o DNS e o certificado sozinho; o token precisa de Workers Scripts
+  Edit (conta) e Workers Routes Edit + DNS Edit (zona).
+
+## Cloudflare Pages (alternativa)
 
 Dois projetos, deploy direto do CI (Direct Upload), sem integração Git do Cloudflare, para
 que o GitHub Actions controle quando publicar:

@@ -18,8 +18,8 @@ antes da fase 3; o que não estiver aqui precisa de nova aprovação.
 
 | Registro ou recurso | Tipo | Destino | Proxy |
 |---|---|---|---|
-| `<p>.myptr.cc` | Pages custom domain | projeto Pages `<p>` | sim |
-| `staging.<p>.myptr.cc` | Pages custom domain | projeto Pages `<p>-staging` | sim |
+| `<p>.myptr.cc` | Workers custom domain | Worker `<p>` | sim |
+| `staging.<p>.myptr.cc` | Workers custom domain | Worker `<p>-staging` | sim |
 | `docs.<p>.myptr.cc` | CNAME | `<org>.github.io` | não |
 | `_github-pages-challenge-<org>.<p>.myptr.cc` | TXT | valor do GitHub | não |
 | (backend, se houver) `api.<p>.myptr.cc`, `api.staging.<p>.myptr.cc` | Workers custom domain | Worker | sim |

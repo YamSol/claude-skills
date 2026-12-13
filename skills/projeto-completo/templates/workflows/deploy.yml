@@ -1,5 +1,5 @@
-# Modelo para app estático em Cloudflare Pages (+ Worker opcional).
-# Projetos Pages: <p> (produção) e <p>-staging. Ambientes GitHub: staging, production.
+# Modelo para app estático em Cloudflare Workers com static assets (wrangler.jsonc com
+# env "staging"). Ambientes GitHub: staging, production. Confira a versão do wrangler.
 name: Deploy
 
 on:
@@ -44,16 +44,19 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: site, path: dist }
-      - id: deploy
+        with: { name: site, path: apps/web/dist }
+      - id: preview
+        working-directory: apps/web
         run: |
-          url=$(npx wrangler@4 pages deploy dist --project-name <p>-staging --branch pr-${{ github.event.number }} | grep -Eo 'https://[^ ]+\.pages\.dev' | tail -1)
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-      - run: gh pr comment ${{ github.event.number }} --edit-last --create-if-none --body "Preview: ${{ steps.deploy.outputs.url }}"
+          set -o pipefail
+          out="$(npx wrangler@4 preview --env staging --name "pr-${{ github.event.number }}" --json)"
+          echo "url=$(printf '%s' "$out" | jq -er '.preview.urls[0]')" >> "$GITHUB_OUTPUT"
+      - run: gh pr comment ${{ github.event.number }} --edit-last --create-if-none --body "Preview: ${{ steps.preview.outputs.url }}"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -67,15 +70,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: site, path: dist }
-      - run: npx wrangler@4 pages deploy dist --project-name <p>-staging --branch main
-      # Worker (se houver): npx wrangler@4 deploy --env staging
-      # Migrações (se houver): npx wrangler@4 d1 migrations apply <p>-staging --env staging --remote
+        with: { name: site, path: apps/web/dist }
+      - run: npx wrangler@4 deploy --env staging
+        working-directory: apps/web
       - name: Smoke test
         run: |
-          sleep 15
+          sleep 10
           curl -fsSI https://staging.<p>.myptr.cc | tee headers.txt
           grep -qi 'content-security-policy' headers.txt
+          grep -qi 'x-robots-tag: noindex' headers.txt
 
   production:
     if: github.event_name == 'release'
@@ -87,10 +90,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: site, path: dist }
-      - run: npx wrangler@4 pages deploy dist --project-name <p> --branch main
+        with: { name: site, path: apps/web/dist }
+      - run: npx wrangler@4 deploy
+        working-directory: apps/web
       - name: Smoke test
         run: |
-          sleep 15
+          sleep 10
           curl -fsSI https://<p>.myptr.cc | tee headers.txt
           grep -qi 'strict-transport-security' headers.txt

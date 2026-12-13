@@ -15,7 +15,7 @@ C4Context
 ```mermaid
 C4Container
   Person(user, "Usuário")
-  Container(web, "App web", "TypeScript, SPA/PWA", "Cloudflare Pages")
+  Container(web, "App web", "TypeScript, SPA/PWA", "Cloudflare Workers (assets)")
   Rel(user, web, "HTTPS")
 ```
 
@@ -41,7 +41,7 @@ Onde cada dado vive, por quanto tempo, quem acessa. Ver `modelo-de-dados.md`.
 
 | Ambiente | URL | Dispara |
 |---|---|---|
-| Preview | `*.pages.dev` | PR |
+| Preview | `*.workers.dev` | PR |
 | Staging | https://staging.<p>.myptr.cc | merge na main |
 | Produção | https://<p>.myptr.cc | release |
 | Docs | https://docs.<p>.myptr.cc | merge na main do repo docs |

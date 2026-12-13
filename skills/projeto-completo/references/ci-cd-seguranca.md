@@ -10,7 +10,7 @@ Depois que funcionar, fixe as ações de terceiros por SHA de commit; o Dependab
 ```
 PR aberto ──► ci (lint, tipos, testes, build, e2e)
           ├─► security (CodeQL, dependency review, audit, gitleaks, Semgrep)
-          └─► preview (Pages, URL comentada no PR)
+          └─► preview (Workers preview, URL comentada no PR)
 merge main ─► ci + security ─► deploy staging (app, API, migrações) ─► smoke test staging
           └─► release-please abre/atualiza o PR de release
 release vX.Y.Z publicada ─► deploy production (ambiente com aprovação) ─► smoke test produção
@@ -54,7 +54,7 @@ assim os jobs internos podem mudar sem mexer no ruleset.
 | `staging` | push na `main` | `CLOUDFLARE_API_TOKEN` (org), `CLOUDFLARE_ACCOUNT_ID` (org) |
 | `production` | release publicada (tag `v*`), aprovação do usuário | os mesmos; separe se o usuário quiser tokens distintos |
 
-O token Cloudflare do CI deve ter só as permissões usadas (Pages, Workers, D1/R2/KV); o de
+O token Cloudflare do CI deve ter só as permissões usadas (Workers, D1/R2/KV); o de
 DNS fica com o usuário, fora do CI.
 
 ## Conventional Commits
