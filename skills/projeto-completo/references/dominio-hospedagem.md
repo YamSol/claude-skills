@@ -19,10 +19,10 @@ Para docs públicas e estáticas, essas limitações não pesam.
 | Arquivos/blobs | **R2** (um bucket por ambiente) | |
 | Chave-valor, cache, sessões | **KV** | |
 
-Regra: o backend é projetado junto com a web (contas, nuvem, sincronização, API). Se o
-produto funcionar sem servidor e a conclusão for não ter backend, mostre ao usuário o que
-se perde e deixe-o decidir; não decida sozinho. Prefira GitHub Pages para o que for
-estático e simples, como o usuário pediu.
+Regra: backend só quando o pedido precisar; quando precisar, use as plataformas
+conectadas. Prefira GitHub Pages para o que for estático e simples, como o usuário pediu;
+use Vercel/Netlify/Workers quando o estático precisar de staging, previews ou cabeçalhos
+próprios (CSP, HSTS).
 
 Domínio próprio em Vercel ou Netlify: CNAME **DNS only** (nuvem cinza) apontando para o
 alvo que a plataforma indicar (`cname.vercel-dns.com`, `<site>.netlify.app`); a

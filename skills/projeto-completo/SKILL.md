@@ -30,10 +30,10 @@ primeiro, se existir, e continue da fase marcada.
   fonte do sistema, ícones genéricos) é anti-pattern para este usuário. Toda interface tem
   identidade visual própria, desenhada no Figma antes do código, a partir de direções
   visuais que o usuário escolhe. Ver [references/design.md](references/design.md).
-- **Web e backend.** Projete as duas pontas: o que um backend daria ao produto (contas,
-  nuvem, sincronização, compartilhamento, API pública, processamento pesado) entra no
-  design. Se a conclusão for não ter backend, isso é decisão do usuário, não do agente:
-  mostre o que se perde e pergunte.
+- **Backend conforme o pedido.** O pedido do usuário diz se há backend: crie um quando o
+  produto precisar (contas, dados guardados, API, processamento no servidor) e não
+  invente um quando não precisar. Quando houver, use as plataformas conectadas
+  (Supabase, Vercel, Netlify, Cloudflare) em vez de montar infraestrutura à mão.
 - **Decida e registre, não pergunte tudo.** Cada escolha relevante (stack, armazenamento,
   hospedagem, formato) vira um ADR curto com alternativas e o motivo. Pergunte ao usuário
   só o que muda o produto (escopo, público, dados sensíveis) ou o que só ele pode fazer.
@@ -123,7 +123,7 @@ Em `docs/` (há modelos para arquitetura, ADR e plano; os outros seguem a mesma 
 
 - `arquitetura.md`: contexto e contêineres (diagramas Mermaid C4), fluxos principais
   (sequência), onde cada coisa roda, fronteiras de confiança.
-- `adr/NNNN-*.md`: um ADR por decisão (stack, frontend, backend e onde roda,
+- `adr/NNNN-*.md`: um ADR por decisão (stack, frontend, backend se houver e onde roda,
   armazenamento, autenticação, hospedagem de cada parte, formato de dados, licença).
   Compare as plataformas que os conectores cobrem (Supabase, Vercel, Netlify,
   Cloudflare, GitHub Pages) antes de escolher.
