@@ -1,0 +1,15 @@
+{
+  "name": "yamsol-skills",
+  "owner": {
+    "name": "YamSol",
+    "url": "https://github.com/YamSol"
+  },
+  "description": "Skills pessoais do YamSol para Claude Code e claude.ai",
+  "plugins": [
+    {
+      "name": "yamsol-skills",
+      "source": "./",
+      "description": "Todas as skills da pasta skills/"
+    }
+  ]
+}
