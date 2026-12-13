@@ -1,0 +1,28 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Esperado x obtido
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente e versão
+      placeholder: produção v0.3.1, Chrome 140, Android
+  - type: textarea
+    id: anexos
+    attributes:
+      label: Arquivos ou logs
+      description: Não anexe dados pessoais. Remova informações sensíveis.

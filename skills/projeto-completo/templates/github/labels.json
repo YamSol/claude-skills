@@ -1,0 +1,19 @@
+[
+  { "name": "type:epic",        "color": "5319e7", "description": "Agrupa histórias de uma entrega maior" },
+  { "name": "type:feature",     "color": "1d76db", "description": "Funcionalidade nova" },
+  { "name": "type:bug",         "color": "d73a4a", "description": "Algo não funciona como deveria" },
+  { "name": "type:chore",       "color": "c5def5", "description": "Manutenção, configuração, dependências" },
+  { "name": "type:docs",        "color": "0075ca", "description": "Documentação" },
+  { "name": "type:design",      "color": "f9d0c4", "description": "Design de interface, UX, protótipos" },
+  { "name": "type:research",    "color": "d4c5f9", "description": "Investigação, spike, prova de conceito" },
+  { "name": "type:security",    "color": "b60205", "description": "Segurança" },
+  { "name": "type:infra",       "color": "0e8a16", "description": "CI/CD, hospedagem, DNS" },
+  { "name": "priority:P0",      "color": "b60205", "description": "Bloqueia tudo; agora" },
+  { "name": "priority:P1",      "color": "d93f0b", "description": "Necessário para o marco" },
+  { "name": "priority:P2",      "color": "fbca04", "description": "Importante, não bloqueia" },
+  { "name": "priority:P3",      "color": "fef2c0", "description": "Quando der" },
+  { "name": "good first issue", "color": "7057ff", "description": "Boa para começar" },
+  { "name": "help wanted",      "color": "008672", "description": "Contribuições bem-vindas" },
+  { "name": "blocked",          "color": "000000", "description": "Esperando outra coisa" },
+  { "name": "dependencies",     "color": "0366d6", "description": "Atualização de dependência" }
+]

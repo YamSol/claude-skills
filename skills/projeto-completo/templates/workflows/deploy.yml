@@ -1,0 +1,96 @@
+# Modelo para app estático em Cloudflare Pages (+ Worker opcional).
+# Projetos Pages: <p> (produção) e <p>-staging. Ambientes GitHub: staging, production.
+name: Deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          APP_ENV: ${{ github.event_name == 'release' && 'production' || 'staging' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: apps/web/dist
+
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - id: deploy
+        run: |
+          url=$(npx wrangler@4 pages deploy dist --project-name <p>-staging --branch pr-${{ github.event.number }} | grep -Eo 'https://[^ ]+\.pages\.dev' | tail -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - run: gh pr comment ${{ github.event.number }} --edit-last --create-if-none --body "Preview: ${{ steps.deploy.outputs.url }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  staging:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.<p>.myptr.cc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - run: npx wrangler@4 pages deploy dist --project-name <p>-staging --branch main
+      # Worker (se houver): npx wrangler@4 deploy --env staging
+      # Migrações (se houver): npx wrangler@4 d1 migrations apply <p>-staging --env staging --remote
+      - name: Smoke test
+        run: |
+          sleep 15
+          curl -fsSI https://staging.<p>.myptr.cc | tee headers.txt
+          grep -qi 'content-security-policy' headers.txt
+
+  production:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://<p>.myptr.cc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - run: npx wrangler@4 pages deploy dist --project-name <p> --branch main
+      - name: Smoke test
+        run: |
+          sleep 15
+          curl -fsSI https://<p>.myptr.cc | tee headers.txt
+          grep -qi 'strict-transport-security' headers.txt
