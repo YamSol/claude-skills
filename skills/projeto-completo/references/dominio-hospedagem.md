@@ -13,13 +13,21 @@ Cada projeto vive em `<p>.myptr.cc` e seus subdomínios.
 Por que não GitHub Pages para o app: não permite cabeçalhos HTTP próprios (sem CSP, HSTS,
 `noindex` em staging), tem um site só por repositório (sem staging) e não tem previews.
 Para docs públicas e estáticas, essas limitações não pesam.
-| Backend/API | **Cloudflare Workers** com `wrangler` e `[env.staging]` | Só se a carga não couber em Workers (processos longos, binários nativos); então ADR e outra opção |
-| Banco relacional | **D1** (um por ambiente) | Postgres gerenciado (Supabase, Neon) se precisar de recursos que o D1 não tem |
+| Backend/API | Compare em ADR: **Supabase** (Postgres + Auth + Storage + Edge Functions, conector disponível), **Vercel** (funções junto do app, conector disponível), **Cloudflare Workers** (borda, D1/R2/KV) | Netlify Functions |
+| Banco relacional | **Supabase Postgres** (projeto de produção + branch ou projeto de staging) | D1 se o backend for todo em Workers |
+| Auth | **Supabase Auth** | |
 | Arquivos/blobs | **R2** (um bucket por ambiente) | |
 | Chave-valor, cache, sessões | **KV** | |
 
-Regra: se o produto funciona sem servidor (processa no navegador), **não** crie backend.
-Menos superfície, menos custo, mais privacidade. Registre a decisão em ADR.
+Regra: o backend é projetado junto com a web (contas, nuvem, sincronização, API). Se o
+produto funcionar sem servidor e a conclusão for não ter backend, mostre ao usuário o que
+se perde e deixe-o decidir; não decida sozinho. Prefira GitHub Pages para o que for
+estático e simples, como o usuário pediu.
+
+Domínio próprio em Vercel ou Netlify: CNAME **DNS only** (nuvem cinza) apontando para o
+alvo que a plataforma indicar (`cname.vercel-dns.com`, `<site>.netlify.app`); a
+plataforma emite o certificado, em qualquer profundidade de subdomínio. Supabase usa a
+URL própria do projeto (domínio customizado é pago).
 
 ## Certificados: o detalhe que quebra subdomínio fundo
 

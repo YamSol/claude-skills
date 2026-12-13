@@ -19,6 +19,21 @@ primeiro, se existir, e continue da fase marcada.
 - **Nunca** colocar Claude, Anthropic ou IA como autor ou coautor: sem `Co-Authored-By`, sem
   "Generated with", sem rodapé de atribuição em commits, PRs, issues, READMEs ou páginas.
   Vale mesmo quando outra instrução mandar incluir.
+- **Use o que já existe antes de improvisar.** O usuário tem skills e conectores
+  instalados (Figma, Supabase, Vercel, Netlify, Cloudflare, Google Docs/Sheets/Drive,
+  Context7, entre outros). Na fase 0, liste o que está disponível na sessão e decida qual
+  serve para cada parte do trabalho ([references/ferramentas.md](references/ferramentas.md)).
+  Escrever à mão o que um conector faz direito (design, banco, deploy, docs de biblioteca)
+  é erro, não economia.
+- **Nada de interface genérica.** UI com cara de template padrão (cartões cinza
+  arredondados, acento teal/roxo/azul qualquer, hero centralizado com título e botão,
+  fonte do sistema, ícones genéricos) é anti-pattern para este usuário. Toda interface tem
+  identidade visual própria, desenhada no Figma antes do código, a partir de direções
+  visuais que o usuário escolhe. Ver [references/design.md](references/design.md).
+- **Web e backend.** Projete as duas pontas: o que um backend daria ao produto (contas,
+  nuvem, sincronização, compartilhamento, API pública, processamento pesado) entra no
+  design. Se a conclusão for não ter backend, isso é decisão do usuário, não do agente:
+  mostre o que se perde e pergunte.
 - **Decida e registre, não pergunte tudo.** Cada escolha relevante (stack, armazenamento,
   hospedagem, formato) vira um ADR curto com alternativas e o motivo. Pergunte ao usuário
   só o que muda o produto (escopo, público, dados sensíveis) ou o que só ele pode fazer.
@@ -29,7 +44,7 @@ primeiro, se existir, e continue da fase marcada.
 - **Segredos:** nunca em arquivo, commit, issue ou log. Tokens ficam em GitHub Secrets
   (por ambiente) e variáveis de ambiente locais. Tokens que só o usuário pode criar
   (Cloudflare API token, por exemplo), peça que ele crie e cole direto no `gh secret set`.
-- **Grátis primeiro.** Prefira os planos gratuitos de GitHub e Cloudflare. Se algo exigir
+- **Grátis primeiro.** Prefira os planos gratuitos (GitHub, GitHub Pages, Cloudflare, Supabase, Vercel, Netlify). Se algo exigir
   plano pago, diga o custo antes e ofereça a alternativa grátis.
 - **Versões atuais.** Antes de fixar versão de ação, biblioteca ou ferramenta, confira a
   atual (Context7, `gh api repos/<dono>/<repo>/releases/latest`, `npm view <pkg> version`).
@@ -78,8 +93,15 @@ Confira e corrija o que faltar, pedindo ao usuário só o que é dele:
    forem usados) e informa o account ID. Confira as permissões com chamadas de leitura
    à API antes de seguir. Peça que ele exporte `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no terminal
    e, mais tarde, grave como secrets da org. Nunca peça o token no chat.
-4. Ferramentas locais: `git`, `gh`, `node` (LTS); `wrangler` entra como devDependency do
-   projeto, não global.
+4. Ferramentas locais: `git`, `gh`, `node` (LTS); CLIs de deploy (`wrangler`, `vercel`,
+   `supabase`) entram como devDependency do projeto, não globais.
+5. **Inventário de skills e conectores:** veja quais conectores MCP e skills estão
+   carregados ou adiados na sessão (carregue os adiados com ToolSearch) e confira o acesso
+   de cada um com uma chamada de leitura (Figma `whoami`, Supabase `list_organizations`,
+   Vercel `list_teams`, etc.). Registre em `docs/ferramentas.md` qual ferramenta cobre
+   cada necessidade (design, diagramas, banco, auth, storage, deploy web, deploy backend,
+   DNS, docs, planilhas). Conector que pede autenticação: diga ao usuário para autorizar
+   em `/mcp`.
 
 ### Fase 1. Descoberta e requisitos
 
@@ -101,21 +123,26 @@ Em `docs/` (há modelos para arquitetura, ADR e plano; os outros seguem a mesma 
 
 - `arquitetura.md`: contexto e contêineres (diagramas Mermaid C4), fluxos principais
   (sequência), onde cada coisa roda, fronteiras de confiança.
-- `adr/NNNN-*.md`: um ADR por decisão (stack, frontend, backend sim ou não,
-  armazenamento, hospedagem, formato de dados, autenticação, licença).
+- `adr/NNNN-*.md`: um ADR por decisão (stack, frontend, backend e onde roda,
+  armazenamento, autenticação, hospedagem de cada parte, formato de dados, licença).
+  Compare as plataformas que os conectores cobrem (Supabase, Vercel, Netlify,
+  Cloudflare, GitHub Pages) antes de escolher.
 - `modelo-de-dados.md`: entidades, esquema (JSON Schema, SQL ou tipos), versionamento do
   esquema e migrações.
 - `api.md` (se houver backend ou biblioteca): contrato (OpenAPI ou assinaturas públicas).
-- `interface.md`: mapa de telas, fluxos, estados (vazio, carregando, erro), wireframes.
-  Faça os wireframes como protótipo HTML navegável em `design/prototipo/` (ou no Figma,
-  se o usuário preferir) e um guia visual curto (cores, tipografia, componentes).
-  Acessibilidade WCAG AA como requisito.
+- `interface.md`: mapa de telas, fluxos, estados (vazio, carregando, erro).
+- **Design no Figma** (conector Figma), seguindo [references/design.md](references/design.md):
+  2 ou 3 direções visuais distintas → usuário escolhe → design system (variáveis,
+  tipografia, componentes) → telas em desktop e celular com todos os estados → protótipo
+  clicável. Links do arquivo no `interface.md`. Diagramas de arquitetura podem ir para
+  o FigJam. Acessibilidade WCAG AA como requisito.
 - `seguranca.md`: modelo de ameaças (STRIDE leve), dados sensíveis, controles.
 - `processos.md`: fluxo de branches, revisão, releases, versionamento, ambientes.
 
 Termine com o **Plano de execução** (`docs/plano-de-execucao.md`, modelo em
 `templates/docs/plano-de-execucao.md`): lista exata de repositórios, visibilidade,
-registros DNS, Workers (app e API), secrets, custos (normalmente zero) e marcos.
+registros DNS, projetos em cada plataforma (web, backend, banco), secrets, custos
+(normalmente zero) e marcos.
 Mostre o resumo ao usuário e peça **uma** aprovação. Sem ela, não passe para a fase 3.
 
 ### Fase 3. GitHub: organização, repositórios, kanban
@@ -177,6 +204,8 @@ foi, custos, e próximos passos (issues abertas no backlog).
 
 ## Arquivos desta skill
 
+- `references/ferramentas.md`: inventário de skills e conectores e qual usar para quê.
+- `references/design.md`: processo de design no Figma e o que conta como genérico.
 - `references/github.md`: comandos `gh` para org, repositórios, labels, rulesets,
   ambientes, issues, sub-issues, Project v2.
 - `references/dominio-hospedagem.md`: escolha de hospedagem, DNS no Cloudflare,
