@@ -26,8 +26,8 @@ assim os jobs internos podem mudar sem mexer no ruleset.
 |---|---|
 | `ci.yml` | lint, tipos, testes com cobertura, build, e2e (Playwright) |
 | `security.yml` | CodeQL, dependency review, audit, gitleaks, Semgrep; também semanal |
-| `deploy.yml` | preview em PR, staging na main, produção na release |
-| `release.yml` | release-please: versão semântica e CHANGELOG a partir de Conventional Commits |
+| `deploy.yml` | preview em PR, staging na main |
+| `release.yml` | release-please (versão e CHANGELOG) e, quando sai release, deploy de produção no mesmo workflow |
 | `docs.yml` | build e publicação do site de docs no GitHub Pages (repositório `docs`) |
 | `dependabot.yml` | atualizações semanais de npm e GitHub Actions, agrupadas |
 

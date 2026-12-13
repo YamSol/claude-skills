@@ -12,7 +12,7 @@ antes da fase 3; o que não estiver aqui precisa de nova aprovação.
 | Repositório | `<org>/docs` | público |
 | Repositório | `<org>/.github` | público |
 | Project v2 | `<Projeto> Roadmap` | público |
-| Secrets da org | `CLOUDFLARE_API_TOKEN`, `RELEASE_TOKEN` (o usuário digita) | |
+| Secrets da org | `CLOUDFLARE_API_TOKEN` (o usuário digita), variável `CLOUDFLARE_ACCOUNT_ID` | |
 
 ## Cloudflare (zona myptr.cc)
 

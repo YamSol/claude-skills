@@ -1,13 +1,11 @@
 # Modelo para app estático em Cloudflare Workers com static assets (wrangler.jsonc com
-# env "staging"). Ambientes GitHub: staging, production. Confira a versão do wrangler.
+# env "staging"). Preview em PR e staging na main; produção fica no release.yml. Confira a versão do wrangler.
 name: Deploy
 
 on:
   pull_request:
   push:
     branches: [main]
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -33,7 +31,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         env:
-          APP_ENV: ${{ github.event_name == 'release' && 'production' || 'staging' }}
+          APP_ENV: staging
       - uses: actions/upload-artifact@v4
         with:
           name: site
@@ -80,21 +78,3 @@ jobs:
           grep -qi 'content-security-policy' headers.txt
           grep -qi 'x-robots-tag: noindex' headers.txt
 
-  production:
-    if: github.event_name == 'release'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://<p>.myptr.cc
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: site, path: apps/web/dist }
-      - run: npx wrangler@4 deploy
-        working-directory: apps/web
-      - name: Smoke test
-        run: |
-          sleep 10
-          curl -fsSI https://<p>.myptr.cc | tee headers.txt
-          grep -qi 'strict-transport-security' headers.txt
